@@ -1,0 +1,99 @@
+{
+  "created_at": "2026-11-28T18:25:26.337024+09:00",
+  "new_evaluation": "30k models vs Minimax depths 2 and 6; 3 seeds, both seats, 1 game per seat",
+  "model_inference": "greedy, without exploration",
+  "confidence_interval": "mean seed win rate +/- t(0.975, df=2) * sample standard deviation / sqrt(3)",
+  "confidence_interval_warning": "Only 3 seeds; normality is unverified and zero variation gives zero margin.",
+  "source_sha256": {
+    "results\\tables\\matches.csv": "f26cfb8a2c2d3d9d4c594aa9c081f1d71d43b2a0aedb2fe9ee736f057c73d2d2",
+    "results\\extended_100k\\matches.csv": "6e7a0c4dcf9ad372a5f8928a76b004347d57b0ecfbc653911729d764455ea816",
+    "results\\minimax_depth\\matches.csv": "4ac7daac27b2650b178c99346d231f9c2931299291a91d0ac96377570959db47",
+    "results\\minimax_depth\\experiment_config.json": "57428957852fcafd468299a97c5f760e3f83ebc04374876014b5164e2ceb00dd"
+  },
+  "models": [
+    {
+      "algorithm": "dqn",
+      "seed": 1,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\dqn-seed1\\model.pt",
+      "sha256": "14b52622168d1c7989051736c0a7c928e2df5b870286f2d748b9c675f01b266b"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 2,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\dqn-seed2\\model.pt",
+      "sha256": "a0f409d092ee452689d1d21b5ca33e5889c521af612fe9a1e72b18eba56c774d"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 3,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\dqn-seed3\\model.pt",
+      "sha256": "1ea44b89edd06b6c03b191646f7d148564faceed16023dda103de5464e47eb64"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 1,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\double_dqn-seed1\\model.pt",
+      "sha256": "a38dc09500cff20f8e97d9ccf71bc51f1effb11e87eb486c3e9a602590fcc5a5"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 2,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\double_dqn-seed2\\model.pt",
+      "sha256": "63b510b34a5bdd021e988edaf3ce81da8a6cc4b986d8eb91fca2108b62d4b045"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 3,
+      "steps": 30000,
+      "checkpoint": "checkpoints\\double_dqn-seed3\\model.pt",
+      "sha256": "c049374ad072bf85fd25c5b18d0cd13ed5699554ab5f1837e714cfc502d9fbd1"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 1,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed1\\model.pt",
+      "sha256": "38f48c519d69a08f3edf95001d1a21d1f84bd917f34c70217a00c5aa7d618134"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 2,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed2\\model.pt",
+      "sha256": "e4cbb42dd65370d2b63139e3ad3b914377b3372cbe85df4fe10918b7cd59123a"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 3,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed3\\model.pt",
+      "sha256": "ff7c88804240664296360ee44f111498b7f9af4d62b2b5171c4c44748acfc1a5"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 1,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed1\\model.pt",
+      "sha256": "27c2682f666129622591c81af682b53323c3b27e48c47ccd3c74de0d669a895c"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 2,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed2\\model.pt",
+      "sha256": "aaf40c3e6cb2b8229c92f0077eb265713e5bfcd28387101dfb8de84876b2837f"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 3,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed3\\model.pt",
+      "sha256": "fcb4e80df76fea648028cf26c8c5119bf7e974856a47a4b8920649b51b0101ee"
+    }
+  ]
+}
