@@ -1,6 +1,6 @@
 # Deep Q-Learning for Kalah: DQN and Double DQN
 
-Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double DQN**을 학습하여 성능을 비교한 프로젝트입니다. 학습 횟수(30k/100k)와 상대 전략(Random, Greedy, Minimax depth 2/4/6)을 동일한 평가 기준으로 비교합니다.
+Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을 학습하여 성능을 비교한 프로젝트입니다. 학습 횟수(30k/100k)와 상대 전략(Random, Greedy, Minimax depth 2/4/6)을 동일한 평가 기준으로 비교합니다.
 
 ## 주요 내용
 
@@ -14,11 +14,11 @@ Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double 
 
 두 플레이어가 각각 6개의 구덩이(Pit)와 1개의 저장소(Store)를 사용합니다. 각 구덩이는 4개의 돌로 시작하며, 총 48개의 돌을 사용합니다.
 
-- 플레이어는 돌이 있는 자신의 구덩이 하나를 선택하고, 해당 구덩이의 돌을 다음 위치부터 하나씩 분배합니다.
+- 플레이어는 돌이 있는 자신의 구덩이 하나를 선택하고, 해당 구덩이의 돌을 반시계 방향으로 돌면서 하나씩 분배합니다.
 - 자신의 저장소에는 돌을 놓지만 상대방의 저장소는 건너뜁니다.
 - 마지막 돌이 자신의 저장소에 도착하면 추가 턴을 얻습니다.
 - 마지막 돌이 자신의 빈 구덩이에 도착하고 반대편 구덩이에 돌이 있으면 양쪽 돌을 획득합니다.
-- 한쪽 플레이어의 구덩이가 모두 비면 게임이 종료되고, 반대편에 남은 돌은 해당 플레이어의 저장소로 이동합니다.
+- 어느 한쪽의 플레이어의 모든 구덩이가 비게 되면 게임이 종료되고, 반대편에 남은 돌은 해당 플레이어의 저장소로 이동합니다.
 
 `environment/mancala_game.py`가 게임 규칙을 처리하며, `environment/mancala_env.py`가 학습 에이전트 관점의 환경 인터페이스를 제공합니다.
 
@@ -56,8 +56,8 @@ Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double 
 | Hidden 2 | 128 | ReLU |
 | Output | 6 | - |
 
-- **DQN:** Target Network를 사용하여 다음 상태의 최대 Q-value를 타깃으로 계산합니다.
-- **Double DQN:** Online Network가 다음 행동을 선택하고 Target Network가 해당 행동을 평가하여 Q-value 과대추정을 완화합니다.
+- **DQN:** Target Network를 사용하여 다음 state의 최대 Q-value를 target으로 계산합니다.
+- **Double DQN:** Main Network가 다음 action을 선택하고 Target Network가 해당 action을 평가하여 Q-value의 overestimation을 완화합니다.
 
 ### 주요 Hyperparameters
 
@@ -129,7 +129,7 @@ Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의
 **해석 시 유의사항**
 
 - Random 상대는 모델 Seed별·좌석별 100경기, 즉 Seed당 총 200경기를 평가했습니다.
-- Greedy와 Minimax는 결정론적 상대이므로 모델 Seed별·좌석별 1경기, 즉 Seed당 총 2경기만 평가했습니다. 따라서 해당 열의 신뢰구간이 매우 넓으며, 승률을 일반화하기 어렵습니다.
+- Greedy와 Minimax는 Deterministic 하므로 모델 Seed별·좌석(선후공)별 1경기, 즉 Seed당 총 2경기만 평가했습니다. 따라서 해당 collumn은 신뢰구간이 매우 넓으며, 승률을 일반화하기 어렵습니다.
 - 신뢰구간은 [0%, 100%] 범위로 자르지 않은 t interval입니다. Seed가 3개뿐이고 결정론적 상대의 경기 수도 적기 때문에 일부 구간의 half-width가 100%를 넘을 수 있습니다.
 - Seed가 3개뿐이므로 t interval의 정규성 가정을 검증하기 어렵습니다. 세 Seed의 승률이 같아서 half-width가 0이더라도 실제 불확실성이 없다는 뜻은 아닙니다.
 - Minimax 결과는 탐색 깊이와 제한된 평가 경기 수에 영향을 받습니다. 깊이별 승률만으로 Minimax의 일반적인 강도를 단정할 수 없습니다.
