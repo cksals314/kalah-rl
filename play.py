@@ -2,7 +2,7 @@
 
 import argparse
 
-from agents.baselines import Agent
+from agents.baselines import Agent, MinimaxAgent
 from environment.mancala_game import MancalaGame
 from evaluation.matches import create_agent
 
@@ -36,12 +36,21 @@ def main() -> None:
     parser.add_argument("--second", choices=choices, required=True)
     parser.add_argument("--first-checkpoint")
     parser.add_argument("--second-checkpoint")
+    parser.add_argument("--first-minimax-depth", type=int, choices=(2, 4, 6), default=4)
+    parser.add_argument("--second-minimax-depth", type=int, choices=(2, 4, 6), default=4)
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
     agents: list[Agent] = [
-        HumanAgent() if args.first == "human" else create_agent(args.first, args.first_checkpoint, args.seed),
-        HumanAgent() if args.second == "human" else create_agent(args.second, args.second_checkpoint, args.seed + 1),
+        HumanAgent() if args.first == "human" else create_agent(
+            args.first, args.first_checkpoint, args.seed, minimax_depth=args.first_minimax_depth
+        ),
+        HumanAgent() if args.second == "human" else create_agent(
+            args.second, args.second_checkpoint, args.seed + 1, minimax_depth=args.second_minimax_depth
+        ),
     ]
+    for player, agent in enumerate(agents, start=1):
+        if isinstance(agent, MinimaxAgent):
+            print(f"P{player} Minimax depth: {agent.depth} plies")
     game = MancalaGame()
     humans = [i for i, agent in enumerate(agents) if isinstance(agent, HumanAgent)]
     while not game.terminated:

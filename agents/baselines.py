@@ -36,11 +36,15 @@ class MinimaxAgent:
         if depth < 1:
             raise ValueError("depth must be at least 1")
         self.depth = depth
+        self.nodes_searched = 0
 
     def select_action(self, game: MancalaGame) -> int:
         player = game.current_player
+        nodes = 1
 
         def search(state: MancalaGame, depth: int, alpha: float, beta: float) -> float:
+            nonlocal nodes
+            nodes += 1
             if depth == 0 or state.terminated:
                 board = state.observation(player)
                 score = board[6] - board[13]
@@ -74,4 +78,5 @@ class MinimaxAgent:
             if value > best_value:
                 best_action, best_value = action, value
             alpha = max(alpha, best_value)
+        self.nodes_searched = nodes
         return best_action

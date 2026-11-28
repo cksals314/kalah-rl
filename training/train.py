@@ -16,11 +16,17 @@ from environment.mancala_env import MancalaEnv
 from evaluation.matches import evaluate
 
 
-def train(algorithm: str, seed: int, steps: int, output: Path) -> None:
+def train(
+    algorithm: str, seed: int, steps: int, output: Path, epsilon_decay_steps: int | None = None
+) -> None:
     if algorithm not in ("dqn", "double_dqn"):
         raise ValueError(f"unknown algorithm: {algorithm}")
     if steps < 1:
         raise ValueError("steps must be positive")
+    if epsilon_decay_steps is None:
+        epsilon_decay_steps = max(1, int(steps * 0.8))
+    if epsilon_decay_steps < 1:
+        raise ValueError("epsilon_decay_steps must be positive")
     torch.manual_seed(seed)
     torch.set_num_threads(1)
     rng = random.Random(seed)
@@ -37,6 +43,7 @@ def train(algorithm: str, seed: int, steps: int, output: Path) -> None:
         "replay_capacity": 50000, "target_update_interval": 500,
         "opponents": {"random": 0.5, "greedy": 0.5}, "device": "cpu",
         "torch_version": str(torch.__version__),
+        "epsilon_decay_steps": epsilon_decay_steps,
     }
     (output / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     state, info = env.reset()
@@ -54,7 +61,7 @@ def train(algorithm: str, seed: int, steps: int, output: Path) -> None:
         eval_writer = csv.DictWriter(evaluation_file, fieldnames=eval_fields)
         eval_writer.writeheader()
         for step in range(1, steps + 1):
-            epsilon = max(0.05, 1.0 - 0.95 * step / max(1, int(steps * 0.8)))
+            epsilon = max(0.05, 1.0 - 0.95 * step / epsilon_decay_steps)
             action = epsilon_action(online, state, info["action_mask"], epsilon, rng)
             next_state, reward, done, _, next_info = env.step(action)
             replay.append((state, action, reward, next_state, done, next_info["action_mask"]))

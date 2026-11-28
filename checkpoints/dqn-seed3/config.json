@@ -1,0 +1,17 @@
+{
+  "algorithm": "dqn",
+  "seed": 3,
+  "steps": 30000,
+  "learning_rate": 0.0005,
+  "gamma": 0.99,
+  "batch_size": 64,
+  "learning_starts": 1000,
+  "replay_capacity": 50000,
+  "target_update_interval": 500,
+  "opponents": {
+    "random": 0.5,
+    "greedy": 0.5
+  },
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu"
+}

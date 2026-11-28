@@ -7,13 +7,15 @@ from agents.dqn import DQNAgent
 from environment.mancala_game import MancalaGame
 
 
-def create_agent(name: str, checkpoint: str | None = None, seed: int = 0) -> Agent:
+def create_agent(
+    name: str, checkpoint: str | None = None, seed: int = 0, minimax_depth: int = 4
+) -> Agent:
     if name == "random":
         return RandomAgent(random.Random(seed))
     if name == "greedy":
         return GreedyAgent()
     if name == "minimax":
-        return MinimaxAgent()
+        return MinimaxAgent(depth=minimax_depth)
     if name == "model":
         if not checkpoint:
             raise ValueError("model requires a checkpoint")

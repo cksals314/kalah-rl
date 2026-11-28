@@ -23,15 +23,20 @@ ALGORITHMS = ("dqn", "double_dqn")
 SEEDS = (1, 2, 3)
 
 
-def model(algorithm: str, seed: int):
-    return create_agent("model", str(ROOT / f"{algorithm}-seed{seed}" / "model.pt"))
+def model(algorithm: str, seed: int, root: Path | None = None):
+    root = ROOT if root is None else root
+    return create_agent("model", str(root / f"{algorithm}-seed{seed}" / "model.pt"))
 
 
-def run_evaluations() -> None:
-    TABLES.mkdir(parents=True, exist_ok=True)
+def run_evaluations(
+    checkpoint_root: Path | None = None, output_path: Path | None = None, *, exclusive: bool = False
+) -> None:
+    checkpoint_root = ROOT if checkpoint_root is None else checkpoint_root
+    output_path = TABLES / "matches.csv" if output_path is None else output_path
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     fields = ["agent", "seed", "opponent", "opponent_seed", "seat", "games",
               "win_rate", "draw_rate", "loss_rate", "mean_score_difference"]
-    with (TABLES / "matches.csv").open("w", newline="", encoding="utf-8") as file:
+    with output_path.open("x" if exclusive else "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
 
@@ -47,15 +52,15 @@ def run_evaluations() -> None:
                    create_agent(second, seed=101), 100 if "random" in (first, second) else 1)
         for algorithm in ALGORITHMS:
             for seed in SEEDS:
-                agent = model(algorithm, seed)
+                agent = model(algorithm, seed, checkpoint_root)
                 for opponent in ("random", "greedy", "minimax"):
                     record(algorithm, seed, agent, opponent, "",
                            create_agent(opponent, seed=1000 + seed),
                            100 if opponent == "random" else 1)
         for first_seed in SEEDS:
             for second_seed in SEEDS:
-                record("dqn", first_seed, model("dqn", first_seed), "double_dqn", second_seed,
-                       model("double_dqn", second_seed), 1)
+                record("dqn", first_seed, model("dqn", first_seed, checkpoint_root), "double_dqn", second_seed,
+                       model("double_dqn", second_seed, checkpoint_root), 1)
 
 
 def figures() -> None:
@@ -132,7 +137,8 @@ def main() -> None:
             "minimax_depth": 4,
             "minimax_heuristic": "store difference + 0.1 * pit-stone difference",
         },
-        "epsilon_schedule": "linear 1.0 to 0.05 over 80% of transitions, then 0.05",
+        "epsilon_schedule": "linear 1.0 to 0.05 over epsilon_decay_steps, then 0.05; "
+                            "legacy runs without this field use 80% of steps",
         "runs": configs,
     }
     (TABLES / "experiment_config.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")

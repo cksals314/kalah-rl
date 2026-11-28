@@ -1,0 +1,70 @@
+{
+  "started_at": "2026-11-28T15:48:03.877302+09:00",
+  "finished_at": "2026-11-28T15:48:07.723911+09:00",
+  "python": "3.11.15",
+  "libraries": {
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "models": [
+    {
+      "algorithm": "dqn",
+      "seed": 1,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed1\\model.pt",
+      "sha256": "38f48c519d69a08f3edf95001d1a21d1f84bd917f34c70217a00c5aa7d618134"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 2,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed2\\model.pt",
+      "sha256": "e4cbb42dd65370d2b63139e3ad3b914377b3372cbe85df4fe10918b7cd59123a"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 3,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\dqn-seed3\\model.pt",
+      "sha256": "ff7c88804240664296360ee44f111498b7f9af4d62b2b5171c4c44748acfc1a5"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 1,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed1\\model.pt",
+      "sha256": "27c2682f666129622591c81af682b53323c3b27e48c47ccd3c74de0d669a895c"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 2,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed2\\model.pt",
+      "sha256": "aaf40c3e6cb2b8229c92f0077eb265713e5bfcd28387101dfb8de84876b2837f"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 3,
+      "steps": 100000,
+      "checkpoint": "checkpoints\\extended_100k\\double_dqn-seed3\\model.pt",
+      "sha256": "fcb4e80df76fea648028cf26c8c5119bf7e974856a47a4b8920649b51b0101ee"
+    }
+  ],
+  "minimax_depths": [
+    2,
+    4,
+    6
+  ],
+  "depth_definition": "one ply per action, including extra turns",
+  "evaluation_function": "terminal store difference; otherwise store difference + 0.1 * pit-stone difference",
+  "rules": "two players, six pits each, four stones per pit; 48 stones, capture, extra turn and terminal sweep",
+  "evaluation": {
+    "rl_vs_minimax": "6 models x 3 depths x 2 seats = 36 games; greedy model inference, no exploration",
+    "minimax_vs_minimax": "three depth pairs x 2 seats = 6 games",
+    "minimax_vs_greedy": "3 depths x 2 seats = 6 games",
+    "games_total": 48
+  },
+  "timing": "perf_counter_ns around select_action; mean weighted by Minimax decision count",
+  "node_count": "root plus each visited search position, including terminal and depth-cutoff leaves"
+}
