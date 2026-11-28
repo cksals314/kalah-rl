@@ -1,4 +1,4 @@
-# Deep Q-Learning for Kalah: DQN and Double DQN
+# Deep Q-Learning in Kalah: Learning Performance and Strategic Evaluation
 
 Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을 학습하여 성능을 비교한 프로젝트입니다. 학습 횟수(30k/100k)와 상대 전략(Random, Greedy, Minimax depth 2/4/6)을 동일한 평가 기준으로 비교합니다.
 
