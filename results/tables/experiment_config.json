@@ -1,0 +1,124 @@
+{
+  "python": "3.11.15",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "evaluation": {
+    "random_games_per_seat": 100,
+    "deterministic_games_per_seat": 1,
+    "baseline_seeds": [
+      100,
+      101
+    ],
+    "model_opponent_seed": "1000 + training seed",
+    "minimax_depth": 4,
+    "minimax_heuristic": "store difference + 0.1 * pit-stone difference"
+  },
+  "epsilon_schedule": "linear 1.0 to 0.05 over 80% of transitions, then 0.05",
+  "runs": {
+    "dqn-seed1": {
+      "algorithm": "dqn",
+      "seed": 1,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    },
+    "dqn-seed2": {
+      "algorithm": "dqn",
+      "seed": 2,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    },
+    "dqn-seed3": {
+      "algorithm": "dqn",
+      "seed": 3,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    },
+    "double_dqn-seed1": {
+      "algorithm": "double_dqn",
+      "seed": 1,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    },
+    "double_dqn-seed2": {
+      "algorithm": "double_dqn",
+      "seed": 2,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    },
+    "double_dqn-seed3": {
+      "algorithm": "double_dqn",
+      "seed": 3,
+      "steps": 30000,
+      "learning_rate": 0.0005,
+      "gamma": 0.99,
+      "batch_size": 64,
+      "learning_starts": 1000,
+      "replay_capacity": 50000,
+      "target_update_interval": 500,
+      "opponents": {
+        "random": 0.5,
+        "greedy": 0.5
+      },
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu"
+    }
+  }
+}
