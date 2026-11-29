@@ -1,0 +1,21 @@
+{
+  "algorithm": "double_dqn",
+  "seed": 2,
+  "steps": 100000,
+  "learning_rate": 0.0005,
+  "gamma": 0.99,
+  "batch_size": 64,
+  "learning_starts": 1000,
+  "replay_capacity": 50000,
+  "target_update_interval": 500,
+  "opponents": {
+    "random": 0.2,
+    "greedy": 0.2,
+    "minimax_depth2": 0.2,
+    "minimax_depth4": 0.2,
+    "minimax_depth6": 0.2
+  },
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu",
+  "epsilon_decay_steps": 24000
+}

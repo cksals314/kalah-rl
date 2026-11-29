@@ -1,0 +1,6 @@
+agent,training_steps,opponent,opponent_depth,seed_count,games_per_seed,mean_win_rate,ci95_half_width,mean_draw_rate,mean_loss_rate,mean_score_difference
+double_dqn,100000,greedy,,3,2,1.0,0.0,0.0,0.0,25.0
+double_dqn,100000,minimax,2,3,2,1.0,0.0,0.0,0.0,24.666666666666668
+double_dqn,100000,minimax,4,3,2,0.3333333333333333,0.7171087883333334,0.0,0.6666666666666666,-7.666666666666667
+double_dqn,100000,minimax,6,3,2,0.0,0.0,0.0,1.0,-17.333333333333332
+double_dqn,100000,random,,3,200,0.8983333333333333,0.04702396794732518,0.023333333333333334,0.07833333333333334,17.0

@@ -3,13 +3,26 @@
 import random
 from typing import Any
 
-from agents.baselines import Agent, GreedyAgent, RandomAgent
+from agents.baselines import Agent, GreedyAgent, MinimaxAgent, RandomAgent
 from environment.mancala_game import MancalaGame
 
 
+OPPONENT_MIXES = {
+    "standard": {"random": 0.5, "greedy": 0.5},
+    "minimax2": {"random": 0.2, "greedy": 0.2, "minimax_depth2": 0.6},
+    "minimax246": {
+        "random": 0.2, "greedy": 0.2,
+        "minimax_depth2": 0.2, "minimax_depth4": 0.2, "minimax_depth6": 0.2,
+    },
+}
+
+
 class MancalaEnv:
-    def __init__(self, seed: int = 0) -> None:
+    def __init__(self, seed: int = 0, opponent_mix: str = "standard") -> None:
+        if opponent_mix not in OPPONENT_MIXES:
+            raise ValueError(f"unknown opponent mix: {opponent_mix}")
         self.rng = random.Random(seed)
+        self.opponent_mix = opponent_mix
         self.episode = 0
         self.game = MancalaGame()
         self.player = 0
@@ -30,7 +43,17 @@ class MancalaEnv:
         self.game = MancalaGame()
         self.player = self.episode % 2
         self.episode += 1
-        self.opponent = RandomAgent(self.rng) if self.rng.random() < 0.5 else GreedyAgent()
+        probabilities = OPPONENT_MIXES[self.opponent_mix]
+        choice = self.rng.random()
+        if choice < probabilities["random"]:
+            self.opponent = RandomAgent(self.rng)
+        elif choice < probabilities["random"] + probabilities["greedy"]:
+            self.opponent = GreedyAgent()
+        else:
+            depth = 2
+            if self.opponent_mix == "minimax246" and choice >= 0.6:
+                depth = 4 if choice < 0.8 else 6
+            self.opponent = MinimaxAgent(depth=depth)
         self._opponent_turns()
         return self._observation(), self._info()
 

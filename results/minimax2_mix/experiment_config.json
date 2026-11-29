@@ -1,0 +1,32 @@
+{
+  "algorithm": "double_dqn",
+  "training_steps": 100000,
+  "training_opponents": {
+    "random": 0.2,
+    "greedy": 0.2,
+    "minimax_depth2": 0.6
+  },
+  "random_games_per_seat_per_seed": 100,
+  "other_games_per_seat_per_seed": 1,
+  "evaluation": "greedy model inference; two seats; three seeds",
+  "confidence_interval": "95% Student-t interval across three seat-balanced seed win rates",
+  "baseline": "results\\model_comparison\\summary.csv",
+  "baseline_sha256": "360c5507e463160807a490af7d7c588ebca0938dd0cd9563d7dc414861f01019",
+  "models": [
+    {
+      "seed": 1,
+      "checkpoint": "checkpoints\\minimax2_mix\\double_dqn-seed1\\model.pt",
+      "sha256": "541f54729a6c394ee1f9ce99bedc54fe4a3e6859487d2b7e8251cee127734f60"
+    },
+    {
+      "seed": 2,
+      "checkpoint": "checkpoints\\minimax2_mix\\double_dqn-seed2\\model.pt",
+      "sha256": "a884e787661cbb3d7c360ffac60620f9031dcd9a122ae06a8f53318276f2e4f4"
+    },
+    {
+      "seed": 3,
+      "checkpoint": "checkpoints\\minimax2_mix\\double_dqn-seed3\\model.pt",
+      "sha256": "5ea452b83884c15fa5ce0591ce7444bd4dc5b1f4d8ca799ff55b71d6d5c13c11"
+    }
+  ]
+}

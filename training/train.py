@@ -12,12 +12,13 @@ from torch import nn
 
 from agents.baselines import GreedyAgent, RandomAgent
 from agents.dqn import DQNAgent, QNetwork, epsilon_action, target_values
-from environment.mancala_env import MancalaEnv
+from environment.mancala_env import MancalaEnv, OPPONENT_MIXES
 from evaluation.matches import evaluate
 
 
 def train(
-    algorithm: str, seed: int, steps: int, output: Path, epsilon_decay_steps: int | None = None
+    algorithm: str, seed: int, steps: int, output: Path, epsilon_decay_steps: int | None = None,
+    opponent_mix: str = "standard",
 ) -> None:
     if algorithm not in ("dqn", "double_dqn"):
         raise ValueError(f"unknown algorithm: {algorithm}")
@@ -30,7 +31,7 @@ def train(
     torch.manual_seed(seed)
     torch.set_num_threads(1)
     rng = random.Random(seed)
-    env = MancalaEnv(seed)
+    env = MancalaEnv(seed, opponent_mix)
     online = QNetwork()
     target = QNetwork()
     target.load_state_dict(online.state_dict())
@@ -41,7 +42,7 @@ def train(
         "algorithm": algorithm, "seed": seed, "steps": steps, "learning_rate": 0.0005,
         "gamma": 0.99, "batch_size": 64, "learning_starts": 1000,
         "replay_capacity": 50000, "target_update_interval": 500,
-        "opponents": {"random": 0.5, "greedy": 0.5}, "device": "cpu",
+        "opponents": OPPONENT_MIXES[opponent_mix], "device": "cpu",
         "torch_version": str(torch.__version__),
         "epsilon_decay_steps": epsilon_decay_steps,
     }

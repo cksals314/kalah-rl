@@ -48,3 +48,40 @@ def test_environment_terminal_reward_and_mask():
                 env.step(0)
             break
         assert reward == 0
+
+
+@pytest.mark.parametrize(("choice", "kind"), [
+    (0.0, RandomAgent), (0.199999, RandomAgent),
+    (0.2, GreedyAgent), (0.399999, GreedyAgent),
+    (0.4, MinimaxAgent), (0.999999, MinimaxAgent),
+])
+def test_minimax_mix_uses_episode_probability_boundaries(monkeypatch, choice, kind):
+    env = MancalaEnv(seed=1, opponent_mix="minimax2")
+    monkeypatch.setattr(env.rng, "random", lambda: choice)
+    monkeypatch.setattr(env, "_opponent_turns", lambda: None)
+    env.reset()
+    assert isinstance(env.opponent, kind)
+    if isinstance(env.opponent, MinimaxAgent):
+        assert env.opponent.depth == 2
+
+
+def test_invalid_opponent_mix():
+    with pytest.raises(ValueError, match="unknown opponent mix"):
+        MancalaEnv(opponent_mix="invalid")
+
+
+@pytest.mark.parametrize(("choice", "kind", "depth"), [
+    (0.0, RandomAgent, None), (0.199999, RandomAgent, None),
+    (0.2, GreedyAgent, None), (0.399999, GreedyAgent, None),
+    (0.4, MinimaxAgent, 2), (0.599999, MinimaxAgent, 2),
+    (0.6, MinimaxAgent, 4), (0.799999, MinimaxAgent, 4),
+    (0.8, MinimaxAgent, 6), (0.999999, MinimaxAgent, 6),
+])
+def test_five_way_mix_uses_episode_probability_boundaries(monkeypatch, choice, kind, depth):
+    env = MancalaEnv(seed=1, opponent_mix="minimax246")
+    monkeypatch.setattr(env.rng, "random", lambda: choice)
+    monkeypatch.setattr(env, "_opponent_turns", lambda: None)
+    env.reset()
+    assert isinstance(env.opponent, kind)
+    if isinstance(env.opponent, MinimaxAgent):
+        assert env.opponent.depth == depth

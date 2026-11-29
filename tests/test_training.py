@@ -59,4 +59,32 @@ def test_cli_passes_epsilon_decay(monkeypatch, tmp_path):
         "--epsilon-decay-steps", "24000", "--output", str(tmp_path),
     ])
     main.main()
-    assert calls == [("dqn", 2, 100000, tmp_path, 24000)]
+    assert calls == [("dqn", 2, 100000, tmp_path, 24000, "standard")]
+
+
+def test_training_minimax_mix_is_recorded(tmp_path, monkeypatch):
+    monkeypatch.setattr("training.train.evaluate", lambda *args: [])
+    train("double_dqn", seed=1, steps=5, output=tmp_path, opponent_mix="minimax2")
+    config = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+    assert config["opponents"] == {"random": 0.2, "greedy": 0.2, "minimax_depth2": 0.6}
+
+
+def test_training_five_way_mix_is_recorded(tmp_path, monkeypatch):
+    monkeypatch.setattr("training.train.evaluate", lambda *args: [])
+    train("double_dqn", seed=1, steps=5, output=tmp_path, opponent_mix="minimax246")
+    config = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+    assert config["opponents"] == {
+        "random": 0.2, "greedy": 0.2, "minimax_depth2": 0.2,
+        "minimax_depth4": 0.2, "minimax_depth6": 0.2,
+    }
+
+
+def test_cli_passes_minimax_mix(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(main, "train", lambda *args: calls.append(args))
+    monkeypatch.setattr(sys, "argv", [
+        "main.py", "train", "--algorithm", "double_dqn", "--output", str(tmp_path),
+        "--opponent-mix", "minimax2",
+    ])
+    main.main()
+    assert calls == [("double_dqn", 1, 30000, tmp_path, None, "minimax2")]

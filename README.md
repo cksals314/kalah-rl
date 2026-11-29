@@ -29,7 +29,7 @@ Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double 
 학습 환경은 Gymnasium-style `reset()` / `step()` 인터페이스를 사용합니다. Gymnasium 패키지의 `Env` 구현체를 상속한 것은 아닙니다.
 
 - 각 Episode에서 학습 에이전트의 선공과 후공을 번갈아 배정합니다.
-- 상대 에이전트는 Random과 Greedy 중 50% 확률로 선택합니다.
+- 기본 학습에서는 상대를 Random과 Greedy 중 각각 50% 확률로 선택하며, 추가 실험에서는 Minimax를 혼합합니다.
 - 학습 에이전트가 행동하면 상대의 턴을 환경 내부에서 자동으로 진행합니다.
 - 상대의 추가 턴까지 처리한 뒤, 학습 에이전트의 다음 차례 또는 게임 종료 시점에 결과를 반환합니다.
 
@@ -73,7 +73,7 @@ Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double 
 | Initial / minimum epsilon | 1.0 / 0.05 |
 | Epsilon schedule | 1.0에서 0.05까지 24,000 transitions 동안 선형 감소 |
 
-30k와 100k 실험 모두 초기 탐험 조건을 맞추기 위해 24,000 transitions 동안 Epsilon을 감소시킨 뒤 0.05로 유지합니다. 학습 중 상대는 Random과 Greedy를 각각 50% 확률로 선택합니다. 모델은 CPU에서 학습합니다.
+이 README에 보고한 실험은 초기 탐험 조건을 맞추기 위해 24,000 transitions 동안 Epsilon을 감소시킨 뒤 0.05로 유지합니다. 모델은 CPU에서 학습합니다.
 
 ## 3. 실험 설정
 
@@ -87,8 +87,18 @@ Kalah 게임 환경을 직접 구현하고, **DQN(Deep Q-Network)**과 **Double 
 | Double DQN | 30,000 | 1, 2, 3 |
 | DQN | 100,000 | 1, 2, 3 |
 | Double DQN | 100,000 | 1, 2, 3 |
+| Double DQN · Minimax 2 혼합 | 100,000 | 1, 2, 3 |
+| Double DQN · 균등 혼합 | 100,000 | 1, 2, 3 |
 
 100k 모델은 30k 모델을 이어서 학습하지 않고 처음부터 학습했습니다. 두 학습 budget의 초기 학습 조건을 맞추기 위해 100k 실험에도 Epsilon decay를 24,000 transitions로 설정했습니다. 저장된 재현성 검사 결과, 100k 학습의 30k 시점 체크포인트는 같은 Seed의 30k 최종 체크포인트와 모두 일치했습니다.
+
+상대는 매 에피소드마다 다음 확률로 선택합니다. Minimax 혼합은 Double DQN만 학습했습니다.
+
+| 학습 설정 | Random | Greedy | Minimax 2 | Minimax 4 | Minimax 6 |
+|---|---:|---:|---:|---:|---:|
+| 기본 (`standard`) | 50% | 50% | - | - | - |
+| Minimax 2 혼합 (`minimax2`) | 20% | 20% | 60% | - | - |
+| 균등 혼합 (`minimax246`) | 20% | 20% | 20% | 20% | 20% |
 
 ### Evaluation Protocol
 
@@ -125,6 +135,8 @@ Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의
 | **Double DQN · 30k** | 83.2 ± 10.4 | 66.7 ± 71.7 | 16.7 ± 71.7 | 16.7 ± 71.7 | 16.7 ± 71.7 |
 | **DQN · 100k** | 92.7 ± 2.9 | 100.0 ± 0.0 | 0.0 ± 0.0 | 16.7 ± 71.7 | 16.7 ± 71.7 |
 | **Double DQN · 100k** | 92.0 ± 5.7 | 100.0 ± 0.0 | 33.3 ± 143.4 | 0.0 ± 0.0 | 16.7 ± 71.7 |
+| **Double DQN · 100k · Minimax 2 혼합** | 89.8 ± 4.7 | 100.0 ± 0.0 | 100.0 ± 0.0 | 33.3 ± 71.7 | 0.0 ± 0.0 |
+| **Double DQN · 100k · 균등 혼합** | 90.7 ± 7.1 | 100.0 ± 0.0 | 83.3 ± 71.7 | 66.7 ± 71.7 | 83.3 ± 71.7 |
 
 **해석 시 유의사항**
 
@@ -133,15 +145,17 @@ Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의
 - 신뢰구간은 [0%, 100%] 범위로 자르지 않은 t interval입니다. Seed가 3개뿐이고 결정론적 상대의 경기 수도 적기 때문에 일부 구간의 half-width가 100%를 넘을 수 있습니다.
 - Seed가 3개뿐이므로 t interval의 정규성 가정을 검증하기 어렵습니다. 세 Seed의 승률이 같아서 half-width가 0이더라도 실제 불확실성이 없다는 뜻은 아닙니다.
 - Minimax 결과는 탐색 깊이와 제한된 평가 경기 수에 영향을 받습니다. 깊이별 승률만으로 Minimax의 일반적인 강도를 단정할 수 없습니다.
+- Minimax 혼합 모델은 평가에 사용한 Minimax 전략도 학습 상대로 만났으므로 해당 결과만으로 일반화 성능을 단정할 수 없습니다.
 
 ### Key Observations
 
 1. **Training duration:** 100k 모델은 Random 상대에 대해 두 알고리즘 모두 30k 모델보다 높은 평균 승률을 기록했습니다. Greedy 상대에서도 100k 모델은 두 알고리즘 모두 100% 승률을 보였습니다.
-2. **DQN vs. Double DQN:** 어느 한 알고리즘이 모든 상대와 학습 budget에서 일관되게 우수하지는 않았습니다.
-3. **Minimax opponents:** 두 학습 알고리즘 모두 Minimax 상대에 대해서는 낮은 승률을 기록했습니다. 특히 결정론적 상대 평가의 표본 수가 적어 추가 평가가 필요합니다.
-4. **Generalization:** Random과 Greedy에 대한 높은 승률이 더 깊은 탐색을 수행하는 Minimax에 대한 대응 능력으로 이어지지는 않았습니다.
+2. **DQN vs. Double DQN:** 기본 학습에서 어느 한 알고리즘이 모든 상대와 학습 budget에서 일관되게 우수하지는 않았습니다.
+3. **Minimax 혼합:** 균등 혼합 Double DQN은 기본 100k 모델보다 Minimax 깊이 4·6 상대 승률이 높았지만, 각 조건은 6경기뿐입니다.
+4. **Generalization:** Random과 Greedy에 대한 높은 승률만으로 Minimax 대응 능력을 보장할 수 없습니다.
 
 최종 집계 값은 [final_summary.csv](results/final_summary.csv)에 저장되어 있습니다.
+혼합 모델의 집계는 [Minimax 2 혼합](results/minimax2_mix/summary.csv)과 [균등 혼합](results/minimax246_mix/summary.csv)에 별도로 저장되어 있습니다.
 기존 평가의 [30k 결과](results/tables/matches.csv), [100k 결과](results/extended_100k/matches.csv), [Minimax 깊이별 결과](results/minimax_depth/matches.csv)와 [30k 추가 경기 결과](results/model_comparison/new_30k_matches.csv)도 확인할 수 있습니다. 기존 실험의 [학습 보상](results/figures/episode_reward.png), [학습 손실](results/figures/loss.png), [깊이별 승률](results/minimax_depth/figures/win_rate_by_depth.png) 그래프도 제공됩니다.
 
 ## 5. 설치 및 실행
@@ -200,6 +214,27 @@ Minimax의 탐색 깊이는 2, 4, 6 중 선택할 수 있습니다.
 python play.py --first human --second minimax --second-minimax-depth 6
 ```
 
+Minimax 혼합으로 학습한 Double DQN도 이름과 모델 Seed를 선택해 플레이할 수 있습니다. 모델 Seed는 생략하면 1입니다.
+
+```powershell
+python play.py --first human --second double-dqn-minimax2 --second-model-seed 1
+python play.py --first human --second double-dqn-minimax246 --second-model-seed 3
+python play.py --first double-dqn-minimax2 --first-model-seed 2 --second human
+python play.py --first double-dqn-minimax2 --first-model-seed 1 --second double-dqn-minimax246 --second-model-seed 3
+```
+
+`--first-model-seed`와 `--second-model-seed`는 각각 1, 2, 3 중 선택하며, 기존 `--seed`는 Random 에이전트의 난수 시드입니다. `--first model` 또는 `--second model`과 `--first-checkpoint` / `--second-checkpoint`로 원하는 체크포인트를 직접 지정하는 방식도 그대로 사용할 수 있습니다.
+
+콘솔 예시:
+
+```text
+P2 pits (1 to 6): [4, 4, 4, 4, 4, 4]  store: 0
+P1 pits (6 to 1): [4, 4, 4, 4, 4, 4]  store: 0
+Choose a pit (1-6), valid: [6, 5, 4, 3, 2, 1]:
+```
+
+사람 쪽 구덩이는 왼쪽부터 6~1번입니다. `valid`의 `-`는 선택할 수 없는 빈 구덩이입니다.
+
 ### Train
 
 30k DQN 학습 예시:
@@ -222,6 +257,26 @@ python main.py train --algorithm dqn --seed 1 --steps 100000 --epsilon-decay-ste
 
 다른 Seed와 Double DQN도 같은 방식으로 실행합니다. 각 학습 폴더에는 최종 모델(`model.pt`), 설정(`config.json`), 학습 로그가 생성됩니다.
 기존 출력 경로로 다시 학습하면 모델과 로그가 덮어써지므로, 기존 결과를 보존하려면 다른 출력 경로를 사용하세요.
+
+### Minimax 혼합 추가 실험
+
+`--opponent-mix minimax2`는 매 에피소드에 Random 20%, Greedy 20%, Minimax depth 2 60% 확률로 상대를 선택합니다. 옵션을 생략하면 기존 Random 50%, Greedy 50%를 사용합니다. 아래 예시는 기존 100k 모델을 이어서 학습하지 않고 처음부터 학습합니다.
+
+```powershell
+python main.py train --algorithm double_dqn --seed 1 --steps 100000 --epsilon-decay-steps 24000 --opponent-mix minimax2 --output checkpoints\minimax2_mix\double_dqn-seed1
+```
+
+Seed 2와 3도 각각 다른 출력 폴더에 학습한 뒤 `python evaluate_minimax_mix.py --output results\minimax2_mix_reproduced`를 실행하면 기존 100k Double DQN과 같은 조건으로 평가합니다. 출력 폴더가 이미 있으면 덮어쓰지 않으므로 새 경로를 지정해야 합니다. 학습 명령은 기존 출력 폴더를 덮어쓸 수 있으니 먼저 대상 경로를 확인하세요. 기존 [경기별 결과](results/minimax2_mix/matches.csv), [95% 신뢰구간 집계](results/minimax2_mix/summary.csv), [기존 모델과 비교](results/minimax2_mix/comparison.csv)를 참고하세요.
+
+Random, Greedy, Minimax 깊이 2·4·6을 각각 20%로 선택하려면 `--opponent-mix minimax246`을 사용합니다. 예를 들어 다음 명령은 기존 모델과 별도로 처음부터 학습합니다.
+
+```powershell
+python main.py train --algorithm double_dqn --seed 1 --steps 100000 --epsilon-decay-steps 24000 --opponent-mix minimax246 --output checkpoints\minimax246_mix\double_dqn-seed1
+```
+
+세 시드를 학습한 뒤 `python evaluate_minimax_mix.py --opponent-mix minimax246 --output results\minimax246_mix_reproduced`로 같은 평가를 수행합니다. 출력 폴더가 이미 있으면 덮어쓰지 않으므로 새 경로를 지정해야 합니다. 학습 출력 폴더는 명령 실행 전에 별도로 확인해야 합니다.
+
+시드·좌석 조건은 앞선 실험과 같으며 결정론적 상대당 6경기입니다. [경기별 결과](results/minimax246_mix/matches.csv), [95% 신뢰구간 집계](results/minimax246_mix/summary.csv), [기존 모델과 비교](results/minimax246_mix/comparison.csv)를 참고하세요.
 
 ### Reproduce the Final Evaluation
 
@@ -249,6 +304,10 @@ python evaluate_benchmark.py
 | Double DQN · 30k | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/double_dqn-seed1/model.pt) · [Config](checkpoints/double_dqn-seed1/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/double_dqn-seed2/model.pt) · [Config](checkpoints/double_dqn-seed2/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/double_dqn-seed3/model.pt) · [Config](checkpoints/double_dqn-seed3/config.json) |
 | DQN · 100k | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/dqn-seed1/model.pt) · [Config](checkpoints/extended_100k/dqn-seed1/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/dqn-seed2/model.pt) · [Config](checkpoints/extended_100k/dqn-seed2/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/dqn-seed3/model.pt) · [Config](checkpoints/extended_100k/dqn-seed3/config.json) |
 | Double DQN · 100k | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/double_dqn-seed1/model.pt) · [Config](checkpoints/extended_100k/double_dqn-seed1/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/double_dqn-seed2/model.pt) · [Config](checkpoints/extended_100k/double_dqn-seed2/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/extended_100k/double_dqn-seed3/model.pt) · [Config](checkpoints/extended_100k/double_dqn-seed3/config.json) |
+| Double DQN · Minimax 2 혼합 · 100k | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax2_mix/double_dqn-seed1/model.pt) · [Config](checkpoints/minimax2_mix/double_dqn-seed1/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax2_mix/double_dqn-seed2/model.pt) · [Config](checkpoints/minimax2_mix/double_dqn-seed2/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax2_mix/double_dqn-seed3/model.pt) · [Config](checkpoints/minimax2_mix/double_dqn-seed3/config.json) |
+| Double DQN · 균등 혼합 · 100k | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax246_mix/double_dqn-seed1/model.pt) · [Config](checkpoints/minimax246_mix/double_dqn-seed1/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax246_mix/double_dqn-seed2/model.pt) · [Config](checkpoints/minimax246_mix/double_dqn-seed2/config.json) | [Model](https://raw.githubusercontent.com/cksals314/kalah-rl/main/checkpoints/minimax246_mix/double_dqn-seed3/model.pt) · [Config](checkpoints/minimax246_mix/double_dqn-seed3/config.json) |
+
+최종 가중치와 설정만 Git에 포함하며 중간 체크포인트와 개별 학습 로그는 제외합니다.
 
 ## Project Structure
 
@@ -261,6 +320,7 @@ tests/                   Unit and integration tests
 checkpoints/             Final model weights and training configurations
 results/final_summary.csv Consolidated results reported in this README
 evaluate_benchmark.py    Unified evaluation for all models and opponents
+evaluate_minimax_mix.py Minimax-mixture Double DQN evaluation
 main.py                  Training and single-opponent evaluation CLI
 play.py                  Console gameplay
 ```

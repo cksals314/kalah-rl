@@ -5,6 +5,7 @@ import csv
 from pathlib import Path
 
 from evaluation.matches import create_agent, evaluate
+from environment.mancala_env import OPPONENT_MIXES
 from training.train import train
 
 
@@ -19,6 +20,7 @@ def main() -> None:
         "--epsilon-decay-steps", type=int, default=None,
         help="steps to decay epsilon to 0.05 (default: 80%% of training steps)",
     )
+    training.add_argument("--opponent-mix", choices=tuple(OPPONENT_MIXES), default="standard")
     training.add_argument("--output", type=Path, required=True)
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--agent", choices=("random", "greedy", "minimax", "model"), required=True)
@@ -32,7 +34,7 @@ def main() -> None:
     evaluation.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "train":
-        train(args.algorithm, args.seed, args.steps, args.output, args.epsilon_decay_steps)
+        train(args.algorithm, args.seed, args.steps, args.output, args.epsilon_decay_steps, args.opponent_mix)
     else:
         agent = create_agent(args.agent, args.checkpoint, args.seed, minimax_depth=args.agent_minimax_depth)
         opponent = create_agent(

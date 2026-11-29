@@ -22,5 +22,17 @@ __pycache__/
 !/checkpoints/extended_100k/dqn-seed[123]/config.json
 !/checkpoints/extended_100k/double_dqn-seed[123]/model.pt
 !/checkpoints/extended_100k/double_dqn-seed[123]/config.json
+!/checkpoints/minimax2_mix/
+!/checkpoints/minimax246_mix/
+/checkpoints/minimax2_mix/*
+/checkpoints/minimax246_mix/*
+!/checkpoints/minimax2_mix/double_dqn-seed[123]/
+!/checkpoints/minimax246_mix/double_dqn-seed[123]/
+/checkpoints/minimax2_mix/double_dqn-seed[123]/*
+/checkpoints/minimax246_mix/double_dqn-seed[123]/*
+!/checkpoints/minimax2_mix/double_dqn-seed[123]/model.pt
+!/checkpoints/minimax2_mix/double_dqn-seed[123]/config.json
+!/checkpoints/minimax246_mix/double_dqn-seed[123]/model.pt
+!/checkpoints/minimax246_mix/double_dqn-seed[123]/config.json
 /logs/
 /Mancala_RL_Project_Overview.md
