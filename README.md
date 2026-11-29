@@ -102,9 +102,9 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 
 ### Evaluation Protocol
 
-모든 모델은 Epsilon 탐험 없이 유효 행동 중 가장 높은 Q-value를 선택하는 Greedy policy로 평가합니다. 선공과 후공을 교대하여 좌석별 결과를 기록합니다.
+모든 모델은 Epsilon 탐험 없이 유효 행동 중 가장 높은 Q-value를 선택하는 Greedy policy로 평가합니다. 선공과 후공을 교대하여 각각의 결과를 기록합니다.
 
-| Opponent | Minimax depth | Games per seat, per seed |
+| Opponent | Minimax depth | Seed별·선후공별 경기 수 |
 |---|---:|---:|
 | Random | - | 100 |
 | Greedy | - | 1 |
@@ -121,27 +121,27 @@ Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의
 - **Loss rate:** 패배 경기 비율
 - **Mean score difference:** 자신의 최종 Store 돌 개수에서 상대 Store 돌 개수를 뺀 값
 
-각 Seed에서 선공·후공의 승률을 평균하여 seat-balanced win rate를 구하고, 세 Seed의 평균을 최종 승률로 사용합니다. 95% confidence interval은 세 Seed의 seat-balanced 승률에 대한 Student's t interval로 계산합니다.
+각 Seed에서 선공·후공의 승률을 평균하여 선후공 균형 승률을 구하고, 세 Seed의 평균을 최종 승률로 사용합니다. 95% confidence interval은 세 Seed의 선후공 균형 승률에 대한 Student's t interval로 계산합니다.
 
 ## 4. 실험 결과
 
 ### Overall Win Rate
 
-표기: **평균 승률 ± 95% confidence interval half-width**. 단위는 %입니다.
+표기: **평균 승률 ± 95% confidence interval half-width**. 단위는 %입니다. 각 상대별로 평균 승률이 가장 높은 값을 굵게 표시하며, 공동 최고도 모두 표시합니다.
 
 | Model | Random | Greedy | Minimax (D=2) | Minimax (D=4) | Minimax (D=6) |
 |---|---:|---:|---:|---:|---:|
 | **DQN · 30k** | 78.5 ± 6.9 | 83.3 ± 71.7 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
 | **Double DQN · 30k** | 83.2 ± 10.4 | 66.7 ± 71.7 | 16.7 ± 71.7 | 16.7 ± 71.7 | 16.7 ± 71.7 |
-| **DQN · 100k** | 92.7 ± 2.9 | 100.0 ± 0.0 | 0.0 ± 0.0 | 16.7 ± 71.7 | 16.7 ± 71.7 |
-| **Double DQN · 100k** | 92.0 ± 5.7 | 100.0 ± 0.0 | 33.3 ± 143.4 | 0.0 ± 0.0 | 16.7 ± 71.7 |
-| **Double DQN · 100k · Minimax 2 혼합** | 89.8 ± 4.7 | 100.0 ± 0.0 | 100.0 ± 0.0 | 33.3 ± 71.7 | 0.0 ± 0.0 |
-| **Double DQN · 100k · 균등 혼합** | 90.7 ± 7.1 | 100.0 ± 0.0 | 83.3 ± 71.7 | 66.7 ± 71.7 | 83.3 ± 71.7 |
+| **DQN · 100k** | **92.7 ± 2.9** | **100.0 ± 0.0** | 0.0 ± 0.0 | 16.7 ± 71.7 | 16.7 ± 71.7 |
+| **Double DQN · 100k** | 92.0 ± 5.7 | **100.0 ± 0.0** | 33.3 ± 143.4 | 0.0 ± 0.0 | 16.7 ± 71.7 |
+| **Double DQN · 100k · Minimax 2 혼합** | 89.8 ± 4.7 | **100.0 ± 0.0** | **100.0 ± 0.0** | 33.3 ± 71.7 | 0.0 ± 0.0 |
+| **Double DQN · 100k · 균등 혼합** | 90.7 ± 7.1 | **100.0 ± 0.0** | 83.3 ± 71.7 | **66.7 ± 71.7** | **83.3 ± 71.7** |
 
 **해석 시 유의사항**
 
-- Random 상대는 모델 Seed별·좌석별 100경기, 즉 Seed당 총 200경기를 평가했습니다.
-- Greedy와 Minimax는 Deterministic 하므로 모델 Seed별·좌석(선후공)별 1경기, 즉 Seed당 총 2경기만 평가했습니다. 따라서 해당 collumn은 신뢰구간이 매우 넓으며, 승률을 일반화하기 어렵습니다.
+- Random 상대는 모델 Seed별·선후공별 100경기, 즉 Seed당 총 200경기를 평가했습니다.
+- Greedy와 Minimax는 Deterministic 하므로 모델 Seed별·선후공별 1경기, 즉 Seed당 총 2경기만 평가했습니다. 따라서 해당 column은 신뢰구간이 매우 넓으며, 승률을 일반화하기 어렵습니다.
 - 신뢰구간은 [0%, 100%] 범위로 자르지 않은 t interval입니다. Seed가 3개뿐이고 결정론적 상대의 경기 수도 적기 때문에 일부 구간의 half-width가 100%를 넘을 수 있습니다.
 - Seed가 3개뿐이므로 t interval의 정규성 가정을 검증하기 어렵습니다. 세 Seed의 승률이 같아서 half-width가 0이더라도 실제 불확실성이 없다는 뜻은 아닙니다.
 - Minimax 결과는 탐색 깊이와 제한된 평가 경기 수에 영향을 받습니다. 깊이별 승률만으로 Minimax의 일반적인 강도를 단정할 수 없습니다.
@@ -208,7 +208,7 @@ AI 대 AI:
 python play.py --first greedy --second minimax
 ```
 
-Minimax의 탐색 깊이는 2, 4, 6 중 선택할 수 있습니다.
+Minimax의 탐색 깊이는 2, 4, 6 중 선택할 수 있으며, 생략하면 기본값은 4입니다. Minimax는 결정론적으로 행동하므로 별도의 난수 시드를 사용하지 않습니다.
 
 ```bash
 python play.py --first human --second minimax --second-minimax-depth 6
@@ -223,7 +223,7 @@ python play.py --first double-dqn-minimax2 --first-model-seed 2 --second human
 python play.py --first double-dqn-minimax2 --first-model-seed 1 --second double-dqn-minimax246 --second-model-seed 3
 ```
 
-`--first-model-seed`와 `--second-model-seed`는 각각 1, 2, 3 중 선택하며, 기존 `--seed`는 Random 에이전트의 난수 시드입니다. `--first model` 또는 `--second model`과 `--first-checkpoint` / `--second-checkpoint`로 원하는 체크포인트를 직접 지정하는 방식도 그대로 사용할 수 있습니다.
+`--first-model-seed`와 `--second-model-seed`는 각각 1, 2, 3 중 선택하며, 기존 `--seed`는 Random 에이전트의 난수 시드입니다. `--seed`의 기본값은 1이며, 후공 Random 에이전트에는 이 값에 1을 더한 시드를 사용합니다. `--first model` 또는 `--second model`과 `--first-checkpoint` / `--second-checkpoint`로 원하는 체크포인트를 직접 지정하는 방식도 그대로 사용할 수 있습니다.
 
 콘솔 예시:
 
@@ -276,7 +276,7 @@ python main.py train --algorithm double_dqn --seed 1 --steps 100000 --epsilon-de
 
 세 시드를 학습한 뒤 `python evaluate_minimax_mix.py --opponent-mix minimax246 --output results\minimax246_mix_reproduced`로 같은 평가를 수행합니다. 출력 폴더가 이미 있으면 덮어쓰지 않으므로 새 경로를 지정해야 합니다. 학습 출력 폴더는 명령 실행 전에 별도로 확인해야 합니다.
 
-시드·좌석 조건은 앞선 실험과 같으며 결정론적 상대당 6경기입니다. [경기별 결과](results/minimax246_mix/matches.csv), [95% 신뢰구간 집계](results/minimax246_mix/summary.csv), [기존 모델과 비교](results/minimax246_mix/comparison.csv)를 참고하세요.
+시드·선후공 조건은 앞선 실험과 같으며 결정론적 상대당 6경기입니다. [경기별 결과](results/minimax246_mix/matches.csv), [95% 신뢰구간 집계](results/minimax246_mix/summary.csv), [기존 모델과 비교](results/minimax246_mix/comparison.csv)를 참고하세요.
 
 ### Reproduce the Final Evaluation
 
@@ -288,7 +288,7 @@ python evaluate_benchmark.py
 
 다음 결과를 `results/benchmark/`에 생성합니다.
 
-- `matches.csv`: 모델·Seed·상대·좌석별 개별 평가 결과
+- `matches.csv`: 모델·Seed·상대·선후공별 개별 평가 결과
 - `summary.csv`: Seed 평균 및 95% confidence interval
 - `experiment_config.json`: 평가 조건과 집계 방법
 
