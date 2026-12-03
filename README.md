@@ -37,13 +37,13 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 
 | 항목 | 설계 |
 |---|---|
-| State | 자신의 6개 Pit과 Store, 상대의 6개 Pit과 Store를 나열한 14차원 벡터 |
+| State | 자신의 6개 Pit과 Store, 상대의 6개 Pit과 Store를 나열한 14-dim vector |
 | State normalization | 각 돌 개수를 전체 돌의 수인 48로 나눔 |
 | Action | 자신의 6개 Pit 중 하나를 선택 |
 | Action masking | 돌이 없는 Pit을 유효하지 않은 행동으로 제외 |
 | Reward | 게임 중 0, 종료 시 `(자신의 Store - 상대 Store) / 48` |
 
-별도의 정적 데이터셋은 사용하지 않습니다. Agent와 Environment의 상호작용으로 생성된 경험을 Replay Buffer에 저장하여 학습합니다.
+별도의 정적 데이터셋은 사용하지 않으며, Agent와 Environment의 상호작용으로 생성된 Experience를 Replay Buffer에 저장하여 학습합니다.
 
 ### DQN and Double DQN
 
@@ -56,8 +56,8 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 | Hidden 2 | 128 | ReLU |
 | Output | 6 | - |
 
-- **DQN:** Target Network를 사용하여 다음 state의 최대 Q-value를 target으로 계산합니다.
-- **Double DQN:** Main Network가 다음 action을 선택하고 Target Network가 해당 action을 평가하여 Q-value의 overestimation을 완화합니다.
+- **DQN:** Target Network를 사용하여 다음 state의 최대 Q-value를 target으로 계산.
+- **Double DQN:** Main Network가 다음 action을 선택하고 Target Network가 해당 action을 평가하여 Q-value의 overestimation을 완화.
 
 ### 주요 Hyperparameters
 
@@ -73,8 +73,6 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 | Initial / minimum epsilon | 1.0 / 0.05 |
 | Epsilon schedule | 1.0에서 0.05까지 24,000 transitions 동안 선형 감소 |
 
-이 README에 보고한 실험은 초기 탐험 조건을 맞추기 위해 24,000 transitions 동안 Epsilon을 감소시킨 뒤 0.05로 유지합니다. 모델은 CPU에서 학습합니다.
-
 ## 3. 실험 설정
 
 ### Training Configurations
@@ -88,11 +86,11 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 | DQN | 100,000 | 1, 2, 3 |
 | Double DQN | 100,000 | 1, 2, 3 |
 | Double DQN · Minimax 2 혼합 | 100,000 | 1, 2, 3 |
-| Double DQN · 균등 혼합 | 100,000 | 1, 2, 3 |
+| Double DQN · 균등 혼합(Minimax 2, 4, 6) | 100,000 | 1, 2, 3 |
 
 100k 모델은 30k 모델을 이어서 학습하지 않고 처음부터 학습했습니다. 두 학습 budget의 초기 학습 조건을 맞추기 위해 100k 실험에도 Epsilon decay를 24,000 transitions로 설정했습니다. 저장된 재현성 검사 결과, 100k 학습의 30k 시점 체크포인트는 같은 Seed의 30k 최종 체크포인트와 모두 일치했습니다.
 
-상대는 매 에피소드마다 다음 확률로 선택합니다. Minimax 혼합은 Double DQN만 학습했습니다.
+상대는 매 에피소드마다 다음 확률로 선택합니다. Minimax 혼합은 Double DQN을 가지고만 진행하였습니다.
 
 | 학습 설정 | Random | Greedy | Minimax 2 | Minimax 4 | Minimax 6 |
 |---|---:|---:|---:|---:|---:|
@@ -102,24 +100,17 @@ Kalah 게임 환경을 직접 구현하고, DQN(Deep Q-Network)과 Double DQN을
 
 ### Evaluation Protocol
 
-모든 모델은 Epsilon 탐험 없이 유효 행동 중 가장 높은 Q-value를 선택하는 Greedy policy로 평가합니다. 선공과 후공을 교대하여 각각의 결과를 기록합니다.
+모든 모델은 Epsilon 탐험 없이 유효한 action 중 가장 높은 Q-value를 선택하는 Greedy policy로 평가합니다. 선공과 후공을 교대하여 각각의 결과를 기록합니다.
 
-| Opponent | Minimax depth | Seed별·선후공별 경기 수 |
-|---|---:|---:|
-| Random | - | 100 |
-| Greedy | - | 1 |
-| Minimax | 2 | 1 |
-| Minimax | 4 | 1 |
-| Minimax | 6 | 1 |
+| Opponent | Seed별·선후공별 경기 수 |
+|---|---:|
+| Random | 100 |
+| Greedy  | 1 |
+| Minimax 2 | 1 |
+| Minimax 4 | 1 |
+| Minimax 6 | 1 |
 
-Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의 행동으로 계산합니다. Minimax는 Alpha-Beta pruning을 사용합니다. 비종료 상태는 `Store 차이 + 0.1 × Pit 돌 차이`로 평가하고, 종료 상태는 최종 Store 차이로 평가합니다.
-
-### Evaluation Metrics
-
-- **Win rate:** 승리 경기 비율
-- **Draw rate:** 무승부 경기 비율
-- **Loss rate:** 패배 경기 비율
-- **Mean score difference:** 자신의 최종 Store 돌 개수에서 상대 Store 돌 개수를 뺀 값
+Minimax depth는 action 하나당 1 ply를 소모하며, 추가 턴도 별도의 action으로 계산합니다. Minimax는 Alpha-Beta pruning을 사용합니다. 비종료 상태는 `Store 차이 + 0.1 × Pit 돌 차이`로 평가하고, 종료 상태는 최종 Store 차이로 평가합니다.
 
 각 Seed에서 선공·후공의 승률을 평균하여 선후공 균형 승률을 구하고, 세 Seed의 평균을 최종 승률로 사용합니다. 95% confidence interval은 세 Seed의 선후공 균형 승률에 대한 Student's t interval로 계산합니다.
 
@@ -142,17 +133,16 @@ Minimax depth는 행동 하나당 1 ply를 소모하며, 추가 턴도 별도의
 
 - Random 상대는 모델 Seed별·선후공별 100경기, 즉 Seed당 총 200경기를 평가했습니다.
 - Greedy와 Minimax는 Deterministic 하므로 모델 Seed별·선후공별 1경기, 즉 Seed당 총 2경기만 평가했습니다. 따라서 해당 column은 신뢰구간이 매우 넓으며, 승률을 일반화하기 어렵습니다.
-- 신뢰구간은 [0%, 100%] 범위로 자르지 않은 t interval입니다. Seed가 3개뿐이고 결정론적 상대의 경기 수도 적기 때문에 일부 구간의 half-width가 100%를 넘을 수 있습니다.
+- 신뢰구간은 [0%, 100%] 범위로 자르지 않은 t interval입니다. Seed가 3개뿐이고 Deterministic 상대의 경기 수도 적기 때문에 일부 구간의 half-width가 100%를 넘을 수 있습니다.
 - Seed가 3개뿐이므로 t interval의 정규성 가정을 검증하기 어렵습니다. 세 Seed의 승률이 같아서 half-width가 0이더라도 실제 불확실성이 없다는 뜻은 아닙니다.
 - Minimax 결과는 탐색 깊이와 제한된 평가 경기 수에 영향을 받습니다. 깊이별 승률만으로 Minimax의 일반적인 강도를 단정할 수 없습니다.
-- Minimax 혼합 모델은 평가에 사용한 Minimax 전략도 학습 상대로 만났으므로 해당 결과만으로 일반화 성능을 단정할 수 없습니다.
 
 ### Key Observations
 
 1. **Training duration:** 100k 모델은 Random 상대에 대해 두 알고리즘 모두 30k 모델보다 높은 평균 승률을 기록했습니다. Greedy 상대에서도 100k 모델은 두 알고리즘 모두 100% 승률을 보였습니다.
 2. **DQN vs. Double DQN:** 기본 학습에서 어느 한 알고리즘이 모든 상대와 학습 budget에서 일관되게 우수하지는 않았습니다.
-3. **Minimax 혼합:** 균등 혼합 Double DQN은 기본 100k 모델보다 Minimax 깊이 4·6 상대 승률이 높았지만, 각 조건은 6경기뿐입니다.
-4. **Generalization:** Random과 Greedy에 대한 높은 승률만으로 Minimax 대응 능력을 보장할 수 없습니다.
+3. **Minimax 혼합:** 균등 혼합 Double DQN은 기본 100k 모델보다 Minimax 깊이 4·6 상대 승률이 높았지만, 각 조건은 6경기뿐이며, 더 많은 Seed를 이용하여 더 정확한 검증을 할 필요가 있습니다.
+4. **Generalization:** Random과 Greedy만을 가지고 학습한 모델은 해당 상대에 대해서는 높은 승률을 보여주었으나, Minimax 상대로는 처참한 승률을 기록하였습니다.
 
 최종 집계 값은 [final_summary.csv](results/final_summary.csv)에 저장되어 있습니다.
 혼합 모델의 집계는 [Minimax 2 혼합](results/minimax2_mix/summary.csv)과 [균등 혼합](results/minimax246_mix/summary.csv)에 별도로 저장되어 있습니다.
@@ -214,7 +204,7 @@ Minimax의 탐색 깊이는 2, 4, 6 중 선택할 수 있으며, 생략하면 �
 python play.py --first human --second minimax --second-minimax-depth 6
 ```
 
-Minimax 혼합으로 학습한 Double DQN도 이름과 모델 Seed를 선택해 플레이할 수 있습니다. 모델 Seed는 생략하면 1입니다.
+Minimax 혼합으로 학습한 Double DQN도 이름과 모델 Seed(default = 1)를 선택해 플레이할 수 있습니다.
 
 ```powershell
 python play.py --first human --second double-dqn-minimax2 --second-model-seed 1
@@ -317,6 +307,7 @@ environment/             Kalah game engine and RL environment
 evaluation/              Match execution and evaluation utilities
 training/                DQN and Double DQN training
 tests/                   Unit and integration tests
+reports/                 Project Report
 checkpoints/             Final model weights and training configurations
 results/final_summary.csv Consolidated results reported in this README
 evaluate_benchmark.py    Unified evaluation for all models and opponents
